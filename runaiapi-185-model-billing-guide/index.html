@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Modeling Real AI API Billing Multipliers Across 185 Chat, Image, Video &amp; Audio Models</title>
+  <meta name="description" content="How prompt cache TTL multipliers (5m vs 1h), 100K long-context cliffs, multimodal video/audio rates (including Seed Audio 1.5), and top-up fees shape real AI API bills.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://xiaosanpao.github.io/runaiapi-185-model-billing-guide/">
+  <meta property="og:title" content="Modeling Real AI API Billing Multipliers Across 185 Chat, Image, Video &amp; Audio Models">
+  <meta property="og:description" content="How prompt cache TTL multipliers (5m vs 1h), 100K long-context cliffs, multimodal video/audio rates (including Seed Audio 1.5), and top-up fees shape real AI API bills.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://xiaosanpao.github.io/runaiapi-185-model-billing-guide/">
+  <link rel="stylesheet" href="/style.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Modeling Real AI API Billing Multipliers Across 185 Chat, Image, Video & Audio Models", "description": "How prompt cache TTL multipliers (5m vs 1h), 100K long-context cliffs, multimodal video/audio rates (including Seed Audio 1.5), and top-up fees shape real AI API bills.", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "url": "https://xiaosanpao.github.io/runaiapi-185-model-billing-guide/", "author": {"@type": "Person", "name": "Xiaosanpao Engineering Notes"}}</script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav>
+        <a href="/"><strong>AI &amp; Creator Engineering Field Notes</strong></a>
+        <a href="/runaiapi-185-model-billing-guide/">API Billing</a>
+        <a href="/ahaboard-visual-stem-whiteboard-tutor/">STEM Tutoring</a>
+        <a href="/seeddance3-multi-model-video-shotlist/">AI Video</a>
+        <a href="/getaibooks-amazon-kdp-cover-math/">KDP Print Math</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="meta">AI Infrastructure &amp; API Engineering · Published 2026-12-29</div>
+<h1>Modeling Real AI API Billing Multipliers Across 185 Chat, Image, Video &amp; Audio Models</h1>
+
+<p>When engineering teams forecast monthly AI spend, most start with headline <code>$/1M</code> input and output token prices, multiply by expected requests, and lock a budget. Yet production invoices for coding agents (Claude Code, Cursor, Codex CLI) and multimodal pipelines routinely land <strong>30% to 50% above</strong> naive spreadsheet projections.</p>
+
+<p>Auditing production logs across chat, image, video, and audio endpoints shows that four secondary billing mechanics drive almost all variance—and every one of them can be modeled deterministically in code before shipping.</p>
+
+<h2>1. Prompt Cache Write Multipliers (5m vs. 1h TTL)</h2>
+<p>Prompt caching is the single biggest lever for reducing coding-agent bills because system prompts, tool schemas, and repository trees repeat on every turn. However, cache <em>writes</em> carry an explicit multiplier over base input pricing:</p>
+<ul>
+  <li><strong>5-minute ephemeral cache (default):</strong> writes bill at <strong>1.25&times;</strong> base input, while cache reads drop to <strong>0.1&times;</strong>.</li>
+  <li><strong>1-hour extended cache (<code>ttl: "1h"</code>):</strong> writes bill at <strong>2.0&times;</strong> base input—a <strong>+60%</strong> write premium over 5-minute caching.</li>
+</ul>
+<p>Interactive debugging loops and CI retries almost always save money on 5-minute TTL. Reserve <code>ttl: "1h"</code> strictly for background agents that reuse a large shared context once every 15–45 minutes.</p>
+
+<h2>2. The 100K Long-Context Cliff on Lightweight Models</h2>
+<p>Routing diff summarization or log triage to smaller models such as Claude Haiku cuts costs dramatically until a single prompt exceeds <strong>100,000 input tokens</strong>, which triggers a <strong>5&times; long-context pricing tier</strong>. Enforce a hard <code>&lt;= 90k</code> input-token chunking ceiling before dispatching batch jobs.</p>
+
+<h2>3. Multimodal Units &amp; Audio Pipeline Billing (Seed Audio 1.5, Video &amp; TTS)</h2>
+<table>
+  <thead><tr><th>Modality</th><th>Hidden Cost Mechanic</th><th>Operational Guardrail</th></tr></thead>
+  <tbody>
+    <tr><td>Text-to-Speech (TTS)</td><td>CJK characters count as 2&times; billable characters on engines like MiniMax Speech 2.6</td><td>Count byte/script weights instead of raw <code>text.length</code></td></tr>
+    <tr><td>Video Generation</td><td>480p vs. 1080p vs. 4K scales 3&times;–6&times; per job on Seedance 2.6, Kling 4 Omni &amp; Veo 3.1</td><td>Draft motion at 480p first; verify automatic failed-job refunds</td></tr>
+    <tr><td>Unified Audio &amp; Dubbing</td><td><a href="https://runaiapi.com/models/seed-audio-1-5">Seed Audio 1.5 on RunAIAPI</a> separates billing cleanly by mode: $0.18/min scene generation, $0.06/min stem separation, and $0.72/min multilingual video dubbing</td><td>Route stem extraction separately instead of re-generating full tracks</td></tr>
+  </tbody>
+</table>
+
+<h2>4. Platform Top-Up Fees Quietly Add 5.5% Overhead</h2>
+<p>Nominal token prices rarely include payment overhead. Aggregators charging a 5.5% card top-up fee cost $110/month in pure platform fees on $2,000 of team spend before a single token is generated.</p>
+
+<h2>Modeling Real Spend Against Live JSON Pricing</h2>
+<p>Rather than maintaining stale spreadsheets, query the keyless 185-model JSON feed from <a href="https://runaiapi.com/pricing.json">RunAIAPI public pricing.json</a> in CI:</p>
+<pre><code>import urllib.request, json
+
+def estimate_monthly_chat_cost(model_id, input_m, output_m, hit_ratio=0.75, ttl="5m"):
+    req = urllib.request.Request("https://runaiapi.com/pricing.json", headers={"User-Agent": "estimator/1.0"})
+    catalog = json.loads(urllib.request.urlopen(req).read())
+    usd = next(m for m in catalog["models"] if m["id"] == model_id)["usd"]
+    write_mult = 2.0 if ttl == "1h" else 1.25
+    fresh_in = input_m * (1 - hit_ratio)
+    cost = (fresh_in * 0.8 * usd["input"]
+          + fresh_in * 0.2 * usd["input"] * write_mult
+          + input_m * hit_ratio * (usd.get("cache_read") or usd["input"])
+          + output_m * usd["output"])
+    return round(cost, 2)</code></pre>
+
+<div class="callout">
+  <strong>Interactive Tools &amp; Docs:</strong> Compare 185 chat, coding, image, video, and audio models visually in the zero-signup <a href="https://runaiapi.com/tools/cost-calculator">RunAIAPI AI API Cost Calculator</a>, inspect live audio workflows on the <a href="https://runaiapi.com/models/seed-audio-1-5">Seed Audio 1.5 Studio &amp; API page</a>, or read the <a href="https://runaiapi.com/docs">RunAIAPI Developer Documentation</a> (OpenAI &amp; Anthropic compatible, 0% Stripe top-up fee, per-key USD spend caps). Home: <a href="https://runaiapi.com/">https://runaiapi.com/</a>.
+</div>
+
+  </main>
+  <footer>
+    <div class="wrap">
+      Published on GitHub Pages · Open technical notes for AI developers, educators, video creators, and independent publishers.
+    </div>
+  </footer>
+</body>
+</html>

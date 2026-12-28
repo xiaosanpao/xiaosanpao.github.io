@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Amazon KDP Paperback Math Explained: Exact Spine Width, Bleed Margins &amp; 300 DPI Coloring-Book Prep</title>
+  <meta name="description" content="Deterministic Amazon KDP full-wrap paperback cover formulas, paper thickness constants, 8.625x11.25 bleed sizing, and clean #FFFFFF/#000000 coloring-book print standards.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://xiaosanpao.github.io/getaibooks-amazon-kdp-cover-math/">
+  <meta property="og:title" content="Amazon KDP Paperback Math Explained: Exact Spine Width, Bleed Margins &amp; 300 DPI Coloring-Book Prep">
+  <meta property="og:description" content="Deterministic Amazon KDP full-wrap paperback cover formulas, paper thickness constants, 8.625x11.25 bleed sizing, and clean #FFFFFF/#000000 coloring-book print standards.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://xiaosanpao.github.io/getaibooks-amazon-kdp-cover-math/">
+  <link rel="stylesheet" href="/style.css">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Amazon KDP Paperback Math Explained: Exact Spine Width, Bleed Margins & 300 DPI Coloring-Book Prep", "description": "Deterministic Amazon KDP full-wrap paperback cover formulas, paper thickness constants, 8.625x11.25 bleed sizing, and clean #FFFFFF/#000000 coloring-book print standards.", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "url": "https://xiaosanpao.github.io/getaibooks-amazon-kdp-cover-math/", "author": {"@type": "Person", "name": "Xiaosanpao Engineering Notes"}}</script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav>
+        <a href="/"><strong>AI &amp; Creator Engineering Field Notes</strong></a>
+        <a href="/runaiapi-185-model-billing-guide/">API Billing</a>
+        <a href="/ahaboard-visual-stem-whiteboard-tutor/">STEM Tutoring</a>
+        <a href="/seeddance3-multi-model-video-shotlist/">AI Video</a>
+        <a href="/getaibooks-amazon-kdp-cover-math/">KDP Print Math</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="meta">Self-Publishing &amp; KDP Print Engineering · Published 2026-12-29</div>
+<h1>Amazon KDP Paperback Math Explained: Exact Spine Width, Bleed Margins &amp; 300 DPI Coloring-Book Prep</h1>
+
+<p>Few friction points stall a self-published paperback launch faster than an Amazon KDP Print Previewer rejection: <em>"Your cover file is 0.04 inches too narrow"</em> or <em>"Images must be at least 300 DPI."</em> Fortunately, KDP's print-on-demand validation geometry is 100% deterministic.</p>
+
+<h2>1. The Exact Full-Wrap Paperback Cover Formula</h2>
+<p>Amazon KDP requires a single flattened PDF combining back cover, spine, front cover, and <code>0.125"</code> outer bleed on all four edges:</p>
+<ul>
+  <li><strong>Full Cover Width</strong> = <code>0.125" + Trim Width + Spine Width + Trim Width + 0.125"</code></li>
+  <li><strong>Full Cover Height</strong> = <code>0.125" + Trim Height + 0.125"</code></li>
+  <li><strong>300 DPI Pixel Canvas</strong> = <code>Inches &times; 300 px</code></li>
+</ul>
+
+<table>
+  <thead><tr><th>KDP Paper Stock</th><th>Thickness per Page (in)</th><th>120-Page Spine</th><th>200-Page Spine</th></tr></thead>
+  <tbody>
+    <tr><td>White Paper (B&amp;W)</td><td><code>0.002252"</code></td><td><code>0.270"</code></td><td><code>0.450"</code></td></tr>
+    <tr><td>Cream Paper (B&amp;W)</td><td><code>0.002500"</code></td><td><code>0.300"</code></td><td><code>0.500"</code></td></tr>
+    <tr><td>Standard Color</td><td><code>0.002252"</code></td><td><code>0.270"</code></td><td><code>0.450"</code></td></tr>
+    <tr><td>Premium Color</td><td><code>0.002347"</code></td><td><code>0.282"</code></td><td><code>0.469"</code></td></tr>
+  </tbody>
+</table>
+<p>Whenever final copy-editing shifts your page count—or you switch from White to Cream stock—recalculate instantly with the free, zero-signup <a href="https://getaibooks.com/tools/kdp-cover-calculator">Amazon KDP Cover Calculator</a> to get exact inches, millimeters, bleed guides, and 300 DPI pixel specs.</p>
+
+<h2>2. Bleed vs. No-Bleed Interiors &amp; Marker-Friendly Coloring Books</h2>
+<p>If any illustration or border touches the page edge, choose <strong>Bleed (PDF only)</strong> and add <code>0.125"</code> to outer width plus <code>0.25"</code> to total height—so an <code>8.5" &times; 11"</code> coloring book exports at exactly <strong><code>8.625" &times; 11.25"</code></strong> while keeping essential text and focal line art at least <code>0.375"</code> inside the trim line. Review key layout specifications in the <a href="https://getaibooks.com/glossary">KDP Print &amp; Trim Glossary</a>.</p>
+
+<p>For KDP and Etsy coloring books, naive grayscale edge-detection filters leave gray background pixels that print as fuzzy dot-dithered smudge on B&amp;W paper. Clean printable pages require pure <code>#FFFFFF</code> white backgrounds, thick closed <code>#000000</code> outlines, and single-sided layouts to stop alcohol-marker bleed-through—handled cleanly by browser tools like the <a href="https://getaibooks.com/tools/photo-to-coloring-page">Photo to Coloring Page Line-Art Converter</a> and the <a href="https://getaibooks.com/coloring-book/bold-and-easy">Bold &amp; Easy KDP Coloring Book Maker</a>.</p>
+
+<div class="callout">
+  <strong>Zero-Subscription Book &amp; KDP Tool Suite:</strong> <a href="https://getaibooks.com/">GetAIBooks</a> keeps standalone KDP formatting tools free with zero account required, lets authors inspect unedited <a href="https://getaibooks.com/samples">full book samples</a> and generate their full outline + Chapter 1 free, and exports print-ready PDF, EPUB, and DOCX manuscripts using non-expiring credit packs.
+</div>
+
+  </main>
+  <footer>
+    <div class="wrap">
+      Published on GitHub Pages · Open technical notes for AI developers, educators, video creators, and independent publishers.
+    </div>
+  </footer>
+</body>
+</html>

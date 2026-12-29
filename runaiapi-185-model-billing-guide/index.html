@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Modeling Real AI API Billing Multipliers Across 185 Chat, Image, Video &amp; Audio Models</title>
+  <title>Modeling Real AI API Billing Multipliers Across 184 Chat, Image, Video &amp; Audio Models</title>
   <meta name="description" content="How prompt cache TTL multipliers (5m vs 1h), 100K long-context cliffs, multimodal video/audio rates (including Seed Audio 1.5), and top-up fees shape real AI API bills.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://xiaosanpao.github.io/runaiapi-185-model-billing-guide/">
-  <meta property="og:title" content="Modeling Real AI API Billing Multipliers Across 185 Chat, Image, Video &amp; Audio Models">
+  <meta property="og:title" content="Modeling Real AI API Billing Multipliers Across 184 Chat, Image, Video &amp; Audio Models">
   <meta property="og:description" content="How prompt cache TTL multipliers (5m vs 1h), 100K long-context cliffs, multimodal video/audio rates (including Seed Audio 1.5), and top-up fees shape real AI API bills.">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://xiaosanpao.github.io/runaiapi-185-model-billing-guide/">
   <link rel="stylesheet" href="/style.css">
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Modeling Real AI API Billing Multipliers Across 185 Chat, Image, Video & Audio Models", "description": "How prompt cache TTL multipliers (5m vs 1h), 100K long-context cliffs, multimodal video/audio rates (including Seed Audio 1.5), and top-up fees shape real AI API bills.", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "url": "https://xiaosanpao.github.io/runaiapi-185-model-billing-guide/", "author": {"@type": "Person", "name": "Xiaosanpao Engineering Notes"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Modeling Real AI API Billing Multipliers Across 184 Chat, Image, Video & Audio Models", "description": "How prompt cache TTL multipliers (5m vs 1h), 100K long-context cliffs, multimodal video/audio rates (including Seed Audio 1.5), and top-up fees shape real AI API bills.", "datePublished": "2026-12-29", "dateModified": "2026-12-29", "url": "https://xiaosanpao.github.io/runaiapi-185-model-billing-guide/", "author": {"@type": "Person", "name": "Xiaosanpao Engineering Notes"}}</script>
 </head>
 <body>
   <header>
@@ -28,7 +28,7 @@
   </header>
   <main class="wrap">
     <div class="meta">AI Infrastructure &amp; API Engineering · Published 2026-12-29</div>
-<h1>Modeling Real AI API Billing Multipliers Across 185 Chat, Image, Video &amp; Audio Models</h1>
+<h1>Modeling Real AI API Billing Multipliers Across 184 Chat, Image, Video &amp; Audio Models</h1>
 
 <p>When engineering teams forecast monthly AI spend, most start with headline <code>$/1M</code> input and output token prices, multiply by expected requests, and lock a budget. Yet production invoices for coding agents (Claude Code, Cursor, Codex CLI) and multimodal pipelines routinely land <strong>30% to 50% above</strong> naive spreadsheet projections.</p>
 
@@ -59,7 +59,7 @@
 <p>Nominal token prices rarely include payment overhead. Aggregators charging a 5.5% card top-up fee cost $110/month in pure platform fees on $2,000 of team spend before a single token is generated.</p>
 
 <h2>Modeling Real Spend Against Live JSON Pricing</h2>
-<p>Rather than maintaining stale spreadsheets, query the keyless 185-model JSON feed from <a href="https://runaiapi.com/pricing.json">RunAIAPI public pricing.json</a> in CI:</p>
+<p>Rather than maintaining stale spreadsheets, query the keyless 184-model JSON feed from <a href="https://runaiapi.com/pricing.json">RunAIAPI public pricing.json</a> in CI:</p>
 <pre><code>import urllib.request, json
 
 def estimate_monthly_chat_cost(model_id, input_m, output_m, hit_ratio=0.75, ttl="5m"):
@@ -75,7 +75,7 @@ def estimate_monthly_chat_cost(model_id, input_m, output_m, hit_ratio=0.75, ttl=
     return round(cost, 2)</code></pre>
 
 <div class="callout">
-  <strong>Interactive Tools &amp; Docs:</strong> Compare 185 chat, coding, image, video, and audio models visually in the zero-signup <a href="https://runaiapi.com/tools/cost-calculator">RunAIAPI AI API Cost Calculator</a>, inspect live audio workflows on the <a href="https://runaiapi.com/models/seed-audio-1-5">Seed Audio 1.5 Studio &amp; API page</a>, or read the <a href="https://runaiapi.com/docs">RunAIAPI Developer Documentation</a> (OpenAI &amp; Anthropic compatible, 0% Stripe top-up fee, per-key USD spend caps). Home: <a href="https://runaiapi.com/">https://runaiapi.com/</a>.
+  <strong>Interactive Tools &amp; Docs:</strong> Compare 184 chat, coding, image, video, and audio models visually in the zero-signup <a href="https://runaiapi.com/tools/cost-calculator">RunAIAPI AI API Cost Calculator</a>, inspect live audio workflows on the <a href="https://runaiapi.com/models/seed-audio-1-5">Seed Audio 1.5 Studio &amp; API page</a>, or read the <a href="https://runaiapi.com/docs">RunAIAPI Developer Documentation</a> (OpenAI &amp; Anthropic compatible, 0% Stripe top-up fee, per-key USD spend caps). Home: <a href="https://runaiapi.com/">https://runaiapi.com/</a>.
 </div>
 
   </main>
